@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival OS (Mega Version)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #F0F0F0; --text-main: #121212;
+            --primary-red: #D02020; --primary-blue: #1040C0; --primary-yellow: #F0C020;
+            --border-thick: #121212;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-canvas); color: var(--text-main);
+            min-height: 100vh; padding: 40px 20px 80px 20px; 
+            background-image: radial-gradient(var(--text-main) 2px, transparent 2px); background-size: 40px 40px;
+            overflow-x: hidden; transition: 0.3s;
+        }
+
+        .shake { animation: shake-animation 0.2s infinite; }
+        @keyframes shake-animation { 0% {transform: translate(0,0) rotate(0deg);} 25% {transform: translate(-10px,5px) rotate(-1deg);} 50% {transform: translate(10px,-5px) rotate(1deg);} 75% {transform: translate(-10px,-5px) rotate(1deg);} 100% {transform: translate(10px,5px) rotate(-1deg);} }
+
+        .container { max-width: 1400px; margin: 0 auto; position: relative; }
+        
+        /* HEADER & PING */
+        header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; border-bottom: 4px solid var(--border-thick); padding-bottom: 16px; background: var(--bg-canvas); position: relative; }
+        h1 { font-size: 4rem; font-weight: 900; line-height: 0.85; letter-spacing: -3px; text-transform: uppercase;}
+        .ping-box { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; background: white; padding: 4px 8px; border: 2px solid var(--text-main);}
+        .ping-dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% {opacity: 1;} 50% {opacity: 0.4;} }
+
+        /* QUICK LINKS */
+        .quick-links { display: flex; gap: 12px; margin-bottom: 24px; }
+        .ql-btn { flex: 1; padding: 12px; font-weight: 900; font-size: 1.2rem; text-align: center; border: 4px solid var(--border-thick); text-decoration: none; color: var(--text-main); box-shadow: 4px 4px 0 0 var(--border-thick); background: white;}
+        .ql-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+        .b-card { background: #FFFFFF; border: 4px solid var(--border-thick); box-shadow: 8px 8px 0px 0px var(--border-thick); padding: 24px; position: relative; }
+        .section-title { font-size: 1.2rem; font-weight: 900; text-transform: uppercase; border-bottom: 4px solid var(--border-thick); padding-bottom: 8px; margin-bottom: 16px; }
+        
+        .action-btn { width: 100%; background: white; border: 4px solid var(--border-thick); padding: 12px; font-weight: 900; font-size: 1.2rem; cursor: pointer; box-shadow: 4px 4px 0px 0px var(--border-thick); text-transform: uppercase; }
+        .action-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0; }
+
+        /* MAAŞ WIDGET (DİNAMİK) */
+        .salary-widget { grid-column: span 12; background: var(--primary-yellow); display: flex; justify-content: space-between; align-items: center;}
+        .live-salary { font-size: 4rem; font-weight: 900; color: var(--primary-red); letter-spacing: -2px; line-height: 1; }
+        .expense-row { display: flex; gap: 10px; margin-top: 10px; }
+        .exp-btn { background: var(--primary-red); color: white; border: 2px solid var(--border-thick); padding: 8px 15px; font-weight: bold; cursor: pointer;}
+        .z-btn { background: var(--text-main); color: white; border: 4px solid white; padding: 15px 30px; font-size: 1.5rem; font-weight: 900; box-shadow: 4px 4px 0 0 white; cursor: pointer;}
+        .z-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 white; }
+
+        /* BINGO & RAGE */
+        .bingo-widget { grid-column: span 6; background: var(--primary-blue); color: white; }
+        .bingo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .bingo-cell { background: white; color: var(--text-main); border: 3px solid var(--text-main); padding: 10px 5px; text-align: center; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 0 var(--text-main);}
+        .bingo-cell.crossed { background: var(--text-main); color: white; text-decoration: line-through; box-shadow: 0 0 0 0; transform: translate(3px, 3px); }
+
+        .rage-widget { grid-column: span 6; background: white; text-align: center; display: flex; flex-direction: column; justify-content: center;}
+        .global-rage-count { font-size: 4rem; font-weight: 900; color: var(--primary-red); line-height: 1; margin-bottom: 10px;}
+
+        /* FİNANS VE PORTFÖY */
+        .finance-wrapper { grid-column: span 8; display: flex; flex-direction: column; }
+        .finance-grid-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+        .finance-card { background: white; border: 4px solid var(--border-thick); padding: 12px; text-align: center; position: relative;}
+        .finance-price { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; }
+        .del-sym-btn { position: absolute; top: -10px; right: -10px; background: var(--primary-red); color: white; border: 2px solid var(--text-main); width: 24px; height: 24px; font-weight: bold; cursor: pointer; border-radius: 50%; }
+
+        .portfolio-widget { grid-column: span 4; background: var(--text-main); color: white;}
+        .portfolio-val { font-size: 3rem; font-weight: 900; color: var(--primary-yellow); letter-spacing: -2px; margin: 10px 0;}
+
+        /* SAĞLIK (SU/KAHVE) & HAVA & SAAT */
+        .time-widget { grid-column: span 4; background: var(--primary-yellow); text-align: center; }
+        .health-widget { grid-column: span 4; background: white; }
+        .lunch-widget { grid-column: span 4; background: var(--bg-canvas); text-align: center;}
+        
+        .water-grid, .coffee-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+        .water-box { aspect-ratio: 1; border: 3px solid var(--border-thick); background: white; cursor: pointer; box-shadow: 2px 2px 0 0 var(--border-thick); }
+        .water-box.filled { background: var(--primary-blue); transform: translate(2px, 2px); box-shadow: 0 0 0 0; }
+        .coffee-box { aspect-ratio: 1; border: 3px solid var(--border-thick); background: white; cursor: pointer; box-shadow: 2px 2px 0 0 var(--border-thick); border-radius: 50%; }
+        .coffee-box.filled { background: var(--text-main); transform: translate(2px, 2px); box-shadow: 0 0 0 0; }
+
+        /* GÖREVLER VE NOTLAR */
+        .notes-widget { grid-column: span 7; display: flex; flex-direction: column; background: white; }
+        .notes-area { flex-grow: 1; min-height: 200px; border: 4px solid var(--border-thick); padding: 16px; font-size: 1.2rem; font-weight: 700; resize: none; outline: none;}
+        .tasks-widget { grid-column: span 5; background: white; }
+        .task-list { list-style: none; max-height: 200px; overflow-y: auto; }
+        .task-item { display: flex; justify-content: space-between; padding: 8px; border: 4px solid var(--border-thick); margin-bottom: 8px; font-weight: 700; cursor: pointer;}
+        .task-item.completed { text-decoration: line-through; color: #888; background: var(--bg-canvas); }
+
+        /* HABER BANDI VE MODALLAR */
+        .news-ticker { position: fixed; bottom: 0; left: 0; width: 100vw; background: var(--text-main); color: white; font-weight: 900; font-size: 1.5rem; padding: 10px 0; border-top: 4px solid var(--primary-yellow); z-index: 8000; display: flex; overflow: hidden; white-space: nowrap;}
+        .ticker-content { display: inline-block; animation: ticker-anim 30s linear infinite; padding-left: 100%; text-transform: uppercase;}
+        @keyframes ticker-anim { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+
+        /* ONBOARDING MODAL */
+        #onboarding { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-canvas); z-index: 10000; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .setup-box { background: white; border: var(--border-thick); box-shadow: 10px 10px 0 0 var(--text-main); padding: 40px; width: 100%; max-width: 500px; }
+        .setup-box input { width: 100%; border: 3px solid var(--text-main); padding: 12px; font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; outline: none; }
+        .setup-box label { font-weight: 900; display: block; margin-bottom: 5px; text-transform: uppercase;}
+
+        /* Z-RAPORU ANIMASYONU */
+        #receipt-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 9999; display: none; justify-content: center; align-items: flex-start; padding-top: 50px; overflow-y: auto;}
+        .receipt-paper { background: #fffdf5; width: 400px; padding: 30px; font-family: 'Courier New', Courier, monospace; box-shadow: 0 0 20px rgba(0,0,0,0.5); transform: translateY(-100%); transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); position: relative; }
+        .r-line { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; font-size: 1rem; }
+        .r-divider { border-bottom: 1px dashed #333; margin: 15px 0; }
+
+        /* PANİK EKRANI (HACKER) */
+        #panic-screen { background: black; color: #0f0; flex-direction: column; justify-content: flex-start; align-items: flex-start; z-index: 10000; padding: 20px; font-family: 'Courier New', Courier, monospace !important; overflow: hidden; position: fixed; top:0; left:0; width:100vw; height:100vh; display:none;}
+        .fake-code { font-size: 14px; line-height: 1.5; white-space: pre-wrap; text-shadow: 0 0 5px #0f0;}
+
+        @media(max-width: 900px) { .grid-layout > div { grid-column: span 12; } .finance-grid-inner { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="onboarding" style="display:none;">
+        <div class="setup-box">
+            <h1 style="margin-bottom: 20px;">SÖZLEŞMEYİ İMZALA</h1>
+            <label>Plaza Titri (Rol)</label>
+            <input type="text" id="setup-role" placeholder="Örn: Jr. Köle">
+            <label>Aylık Net Maaş (₺)</label>
+            <input type="number" id="setup-salary" placeholder="17002">
+            <div style="display: flex; gap: 10px;">
+                <div style="flex:1"><label>Mesai Başlangıç</label><input type="time" id="setup-start" value="09:00"></div>
+                <div style="flex:1"><label>Mesai Bitiş</label><input type="time" id="setup-end" value="18:00"></div>
+            </div>
+            <button class="action-btn" onclick="saveSetup()">KÖLELİĞİ BAŞLAT</button>
+        </div>
+    </div>
+
+    <div id="receipt-modal">
+        <div class="receipt-paper" id="receipt-paper">
+            <div style="text-align: center; border-bottom: 2px dashed #333; padding-bottom: 15px; margin-bottom: 20px; font-weight: bold; font-size: 1.2rem;">
+                MESAİ.APP Z-RAPORU<br><span style="font-size:0.9rem;" id="r-date">Tarih</span>
+            </div>
+            <div class="r-line"><span>Rol:</span> <span id="r-role"></span></div>
+            <div class="r-divider"></div>
+            <div class="r-line"><span>Brüt Kazanç (Bugün):</span> <span id="r-earned"></span></div>
+            <div class="r-line" style="color:red;"><span>(-) Harcamalar:</span> <span id="r-expenses"></span></div>
+            <div class="r-line" style="color:red;"><span>(-) Söylenen Yalanlar:</span> <span id="r-jargon">-</span></div>
+            <div class="r-divider"></div>
+            <div class="r-line" style="font-size: 1.5rem; margin-top: 20px;"><span>KALAN NET:</span> <span id="r-net"></span></div>
+            <button class="action-btn" style="margin-top:30px;" onclick="closeReceipt()">KAPAT VE AĞLA</button>
+        </div>
+    </div>
+
+    <div id="panic-screen">
+        <div style="color: white; font-family: 'Outfit'; font-weight: bold; background: red; padding: 5px; margin-bottom: 20px;">[ ESC ] SYSTEM OVERRIDE</div>
+        <div class="fake-code" id="fake-code-box"></div>
+    </div>
+
+    <div class="news-ticker">
+        <div class="ticker-content" id="ticker-text">HABERLER SUNUCUDAN YÜKLENİYOR... LÜTFEN BEKLEYİN...</div>
+    </div>
+
+    <div class="container" id="main-container">
+        
+        <header>
+            <div class="ping-box">AĞ <div class="ping-dot" id="ping-dot"></div> <span id="ping-text">--ms</span></div>
+            <div>
+                <h1 style="margin-top:20px;">SURVIVAL OS</h1>
+                <div class="troll-header-text" id="header-role">Yükleniyor...</div>
+            </div>
+            <button class="action-btn" style="width: auto; background: var(--primary-red); color: white; border-color: white;" onclick="resetSystem()">SİSTEMİ SIFIRLA</button>
+        </header>
+
+        <div class="quick-links">
+            <a href="https://mail.google.com" target="_blank" class="ql-btn" style="color: var(--primary-red);">✉️ GMAIL</a>
+            <a href="https://slack.com" target="_blank" class="ql-btn" style="color: var(--primary-blue);">💬 SLACK</a>
+            <a href="https://jira.atlassian.com" target="_blank" class="ql-btn" style="color: var(--text-main);">📋 JIRA</a>
+            <a href="https://chatgpt.com" target="_blank" class="ql-btn" style="color: var(--primary-yellow);">🤖 CHATGPT</a>
+        </div>
+
+        <div class="grid-layout">
+            
+            <div class="b-card salary-widget">
+                <div>
+                    <div style="font-size:1.2rem; font-weight: 700; text-transform: uppercase;">BUGÜNKÜ KAZANCIN (CANLI)</div>
+                    <div class="live-salary" id="live-salary">₺0.0000</div>
+                    <div style="font-weight: 700; color: rgba(0,0,0,0.6);" id="salary-meta">Hesaplanıyor...</div>
+                    <div class="expense-row">
+                        <button class="exp-btn" onclick="addExpense(120)">-120₺ KAHVE</button>
+                        <button class="exp-btn" onclick="addExpense(350)">-350₺ YEMEK</button>
+                        <button class="exp-btn" onclick="addExpense(200)">-200₺ TAKSİ</button>
+                    </div>
+                </div>
+                <button class="z-btn" onclick="triggerEndOfDay()">GÜNÜ BİTİR (Z-RAPORU)</button>
+            </div>
+
+            <div class="b-card bingo-widget">
+                <div class="section-title" style="border-color:white;">PLAZA BİNGO</div>
+                <div class="bingo-grid" id="bingo-grid"></div>
+            </div>
+
+            <div class="b-card rage-widget">
+                <div class="section-title">İSTİFA METRESİ (GLOBAL)</div>
+                <div class="global-rage-count" id="global-rage">--</div>
+                <button class="action-btn" id="rage-btn" style="background:var(--primary-red); color:white; font-size:1.5rem;" onclick="triggerRageQuit()">BEN DE İSTİFA EDİYORUM</button>
+            </div>
+
+            <div class="b-card finance-wrapper">
+                <div class="section-title">YAHOO CANLI PİYASA
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="new-sym-input" placeholder="SEMBOL" style="border:3px solid var(--black); font-weight:bold; width:100px; padding:4px; text-transform: uppercase;">
+                        <button class="action-btn" style="width:auto; padding:4px 10px;" onclick="addSymbol()">EKLE</button>
+                    </div>
+                </div>
+                <div class="finance-grid-inner" id="finance-grid">Yükleniyor...</div>
+            </div>
+
+            <div class="b-card portfolio-widget">
+                <div class="section-title" style="border-color: white;">CÜZDAN (ZENGİNLİK)</div>
+                <div style="font-weight: 700; margin-bottom: 10px;">
+                    BTC: <input type="number" step="0.01" id="btc-qty" class="qty-input" onchange="saveQty()"> 
+                    | THYAO: <input type="number" id="thyao-qty" class="qty-input" onchange="saveQty()">
+                </div>
+                <div class="portfolio-val" id="portfolio-val">₺0</div>
+            </div>
+
+            <div class="b-card time-widget">
+                <div class="time-display" id="clock">00:00</div>
+                <div style="font-weight: 900; font-size:1.2rem; margin-top:10px;" id="weather-text">HAVA: BEKLENİYOR</div>
+            </div>
+            
+            <div class="b-card health-widget">
+                <div><div style="font-weight:900; border-bottom: 2px solid var(--black);">SU İKMALİ</div><div class="water-grid" id="water-grid"></div></div>
+                <div style="margin-top:10px;"><div style="font-weight:900; border-bottom: 2px solid var(--black);">KAFEİN KRİZİ</div><div class="coffee-grid" id="coffee-grid"></div></div>
+            </div>
+
+            <div class="b-card lunch-widget">
+                <div class="section-title">NE YESEM? (YAPAY ZEKA)</div>
+                <div style="font-size:2rem; font-weight:900; color:var(--primary-red); min-height:60px; display:flex; align-items:center; justify-content:center;" id="lunch-out">KARARSIZLIK...</div>
+                <button class="action-btn" onclick="spinLunch()">RULETİ ÇEVİR</button>
+            </div>
+
+            <div class="b-card notes-widget">
+                <div class="section-title" style="border-color: white;">SİLİNMEYEN NOTLAR</div>
+                <textarea class="notes-area" id="notes-area" placeholder="Bir şeyler karala..."></textarea>
+            </div>
+
+            <div class="b-card tasks-widget">
+                <div class="section-title">YAZIYON AMA YAPIYON MU?</div>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <input type="text" id="task-input" style="flex-grow:1; border:3px solid var(--black); padding:8px; font-weight:bold; outline:none;" placeholder="İş ekle...">
+                    <button class="action-btn" style="width:auto; padding:8px 15px;" onclick="addTask()">EKLE</button>
+                </div>
+                <ul class="task-list" id="task-list"></ul>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let settings = {};
+        let currentGross = 0; // Bugün kazanılan brüt
+        let currentBtcPrice = 0, currentUsdTry = 0, currentThyao = 0;
+        
+        const jargons = ["Aksiyon Alalım", "Synergy", "Bandwidth Yok", "Toplantı Set Edelim", "Ekte Sunulmuştur", "Blocker Var Mı?", "Offline'da Konuşalım", "CC'ye Ekledim", "Push Edelim"];
+
+        async function init() {
+            const res = await fetch(`${API_URL}/settings`);
+            settings = await res.json();
+            
+            if(settings.is_setup !== 'true') {
+                document.getElementById('onboarding').style.display = 'flex';
+            } else {
+                document.getElementById('header-role').innerText = `${settings.role} | Maaş: ₺${settings.salary}`;
+                document.getElementById('btc-qty').value = settings.btc_qty;
+                document.getElementById('thyao-qty').value = settings.thyao_qty;
+                startSalaryTimer();
+                renderBingo();
+                renderHealth();
+                loadTasks();
+                loadCounters();
+                fetchFinance();
+            }
+        }
+
+        // --- ONBOARDING & RESET ---
+        async function saveSetup() {
+            const payload = {
+                is_setup: 'true',
+                role: document.getElementById('setup-role').value || 'Köle',
+                salary: document.getElementById('setup-salary').value || '17002',
+                start_time: document.getElementById('setup-start').value,
+                end_time: document.getElementById('setup-end').value,
+                expenses: '0', water_state: '0,0,0,0,0,0,0,0', coffee_state: '0,0,0,0'
+            };
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            document.getElementById('onboarding').style.display = 'none';
+            location.reload();
+        }
+
+        async function resetSystem() {
+            if(confirm("Tüm veriler, görevler ve sayaçlar silinecek. Emin misin?")) {
+                await fetch(`${API_URL}/reset`, { method: 'POST' });
+                location.reload();
+            }
+        }
+
+        // --- DİNAMİK MAAŞ HESAPLAMA (GEÇMİŞE DÖNÜK) ---
+        function startSalaryTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const [sH, sM] = settings.start_time.split(':').map(Number);
+                const [eH, eM] = settings.end_time.split(':').map(Number);
+                
+                const shiftStart = new Date(); shiftStart.setHours(sH, sM, 0, 0);
+                const shiftEnd = new Date(); shiftEnd.setHours(eH, eM, 0, 0);
+
+                const workHours = (shiftEnd - shiftStart) / 3600000;
+                const salaryPerSec = (parseFloat(settings.salary) / 22) / (workHours * 3600);
+
+                const salaryEl = document.getElementById('live-salary');
+                const metaEl = document.getElementById('salary-meta');
+
+                if(now < shiftStart) {
+                    salaryEl.innerText = "₺0.0000"; metaEl.innerText = "Henüz mesai başlamadı."; currentGross = 0;
+                } else if (now > shiftEnd) {
+                    currentGross = (shiftEnd - shiftStart)/1000 * salaryPerSec;
+                    let net = currentGross - parseFloat(settings.expenses);
+                    salaryEl.innerText = `₺${net.toFixed(4)}`; metaEl.innerText = "Mesai bitti! Neden hala buradasın?";
+                } else {
+                    currentGross = ((now - shiftStart) / 1000) * salaryPerSec;
+                    let net = currentGross - parseFloat(settings.expenses);
+                    salaryEl.innerText = `₺${net.toFixed(4)}`;
+                    let rem = ((shiftEnd - now) / 3600000).toFixed(1);
+                    metaEl.innerText = `Özgürlüğe ${rem} saat kaldı. (Harcama: ${settings.expenses}₺)`;
+                }
+            }, 100);
+        }
+
+        async function addExpense(amt) {
+            settings.expenses = (parseFloat(settings.expenses) + amt).toString();
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({expenses: settings.expenses}) });
+        }
+
+        // --- Z-RAPORU ANIMASYONU ---
+        async function triggerEndOfDay() {
+            const res = await fetch(`${API_URL}/counters`);
+            const counters = await res.json();
+            const jCount = counters.find(c => c.id === 'jargon')?.value || 0;
+
+            document.getElementById('r-date').innerText = new Date().toLocaleDateString('tr-TR');
+            document.getElementById('r-role').innerText = settings.role;
+            document.getElementById('r-earned').innerText = `₺${currentGross.toFixed(2)}`;
+            document.getElementById('r-expenses').innerText = `₺${settings.expenses}`;
+            document.getElementById('r-jargon').innerText = `${jCount} Kelime`;
+            
+            const finalNet = currentGross - parseFloat(settings.expenses);
+            document.getElementById('r-net').innerText = `₺${finalNet.toFixed(2)}`;
+            document.getElementById('r-net').style.color = finalNet < 0 ? "red" : "black";
+
+            const modal = document.getElementById('receipt-modal');
+            const paper = document.getElementById('receipt-paper');
+            modal.style.display = 'flex';
+            setTimeout(() => { paper.style.transform = 'translateY(0)'; }, 100);
+        }
+        function closeReceipt() {
+            document.getElementById('receipt-paper').style.transform = 'translateY(-100%)';
+            setTimeout(() => { document.getElementById('receipt-modal').style.display = 'none'; }, 800);
+        }
+
+        // --- BİNGO VE RAGE QUIT (VERİTABANLI) ---
+        function renderBingo() {
+            const grid = document.getElementById('bingo-grid'); grid.innerHTML = '';
+            jargons.forEach((w) => { grid.innerHTML += `<div class="bingo-cell" onclick="crossBingo(this)">${w}</div>`; });
+        }
+        async function crossBingo(el) {
+            if(!el.classList.contains('crossed')) {
+                el.classList.add('crossed');
+                await fetch(`${API_URL}/counters/jargon/inc`, { method: 'POST' });
+            }
+        }
+
+        async function loadCounters() {
+            const res = await fetch(`${API_URL}/counters`); const counters = await res.json();
+            let rage = counters.find(c => c.id === 'global_rage');
+            if(rage) document.getElementById('global-rage').innerText = rage.value.toLocaleString();
+        }
+        async function triggerRageQuit() {
+            await fetch(`${API_URL}/counters/global_rage/inc`, { method: 'POST' });
+            loadCounters();
+            const btn = document.getElementById('rage-btn'); btn.innerText = "İLETİLDİ!"; btn.style.background = "var(--black)";
+            setTimeout(() => { btn.innerText = "BEN DE İSTİFA EDİYORUM"; btn.style.background = "var(--primary-red)"; }, 2000);
+        }
+
+        // --- SAĞLIK (SU/KAHVE) VERİTABANI BAĞLANTILI ---
+        function renderHealth() {
+            let waterArr = settings.water_state.split(',').map(Number);
+            let coffeeArr = settings.coffee_state.split(',').map(Number);
+            
+            const wGrid = document.getElementById('water-grid'); wGrid.innerHTML = '';
+            waterArr.forEach((s, i) => {
+                let box = document.createElement('div'); box.className = `water-box ${s ? 'filled' : ''}`;
+                box.onclick = async () => { 
+                    waterArr[i] = s ? 0 : 1; settings.water_state = waterArr.join(',');
+                    await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({water_state: settings.water_state})});
+                    renderHealth(); 
+                };
+                wGrid.appendChild(box);
+            });
+
+            const cGrid = document.getElementById('coffee-grid'); cGrid.innerHTML = '';
+            coffeeArr.forEach((s, i) => {
+                let box = document.createElement('div'); box.className = `coffee-box ${s ? 'filled' : ''}`;
+                box.onclick = async () => { 
+                    coffeeArr[i] = s ? 0 : 1; settings.coffee_state = coffeeArr.join(',');
+                    await fetch(`${API_URL}/settings`, { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({coffee_state: settings.coffee_state})});
+                    renderHealth(); 
+                };
+                cGrid.appendChild(box);
+            });
+        }
+
+        // --- DİĞER API FONKSİYONLARI ---
+        async function fetchFinance() {
+            const res = await fetch(`${API_URL}/finance`); const data = await res.json();
+            currentUsdTry = data.usdRaw || 1; currentBtcPrice = data.btcRaw || 0; currentThyao = data.thyaoRaw || 0;
+            
+            const grid = document.getElementById('finance-grid'); grid.innerHTML = '';
+            data.list.forEach(item => {
+                let delBtn = item.isFixed ? '' : `<button class="del-sym-btn" onclick="deleteSymbol('${item.id}')">X</button>`;
+                grid.innerHTML += `<div class="finance-card" style="border-bottom: 8px solid ${item.color};">${delBtn}<div class="finance-title">${item.title}</div><div class="finance-price" style="color:${item.color}">${item.price}</div></div>`;
+            });
+            calcPort();
+        }
+        async function addSymbol() {
+            const sym = document.getElementById('new-sym-input').value; if(!sym) return;
+            await fetch(`${API_URL}/symbols`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({symbol: sym}) });
+            document.getElementById('new-sym-input').value = ''; fetchFinance();
+        }
+        async function deleteSymbol(sym) { await fetch(`${API_URL}/symbols/${sym}`, { method: 'DELETE' }); fetchFinance(); }
+        
+        async function saveQty() {
+            settings.btc_qty = document.getElementById('btc-qty').value || '0';
+            settings.thyao_qty = document.getElementById('thyao-qty').value || '0';
+            await fetch(`${API_URL}/settings`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({btc_qty: settings.btc_qty, thyao_qty: settings.thyao_qty}) });
+            calcPort();
+        }
+        function calcPort() {
+            let btcTry = currentBtcPrice * currentUsdTry;
+            let val = (parseFloat(settings.btc_qty) * btcTry) + (parseFloat(settings.thyao_qty) * currentThyao);
+            document.getElementById('portfolio-val').innerText = `₺${Math.round(val).toLocaleString()}`;
+        }
+
+        async function loadTasks() {
+            const res = await fetch(`${API_URL}/tasks`); const tasks = await res.json();
+            const list = document.getElementById('task-list'); list.innerHTML = '';
+            tasks.forEach(t => {
+                list.innerHTML += `<li class="task-item ${t.done ? 'completed' : ''}">
+                    <div style="flex-grow:1" onclick="toggleTask(${t.id}, ${!t.done})"><span>${t.done ? '☑' : '■'}</span> ${t.text}</div>
+                    <button class="action-btn" style="width:35px; height:35px; padding:0; background:var(--primary-red); color:white; border-color:var(--black);" onclick="deleteTask(${t.id})">X</button></li>`;
+            });
+        }
+        async function addTask() {
+            const t = document.getElementById('task-input').value; if(!t) return;
+            await fetch(`${API_URL}/tasks`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({text: t})});
+            document.getElementById('task-input').value = ''; loadTasks();
+        }
+        async function toggleTask(id, done) { await fetch(`${API_URL}/tasks/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({done})}); loadTasks(); }
+        async function deleteTask(id) { await fetch(`${API_URL}/tasks/${id}`, { method: 'DELETE' }); loadTasks(); }
+
+        // --- ARKA PLAN RUTİNLERİ ---
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('tr-TR', { hour12: false }); }, 1000);
+        async function checkPing() {
+            try {
+                const res = await fetch(`${API_URL}/ping`); const data = await res.json();
+                document.getElementById('ping-text').innerText = data.ping + "ms";
+                document.getElementById('ping-dot').style.background = data.status === 'down' ? 'red' : '#10b981';
+            } catch(e) { document.getElementById('ping-text').innerText = "KOPTU"; document.getElementById('ping-dot').style.background = 'red'; }
+        }
+        async function fetchWeather() {
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.0082&longitude=28.9784&current=temperature_2m,weather_code');
+                const data = await res.json(); document.getElementById('weather-text').innerText = `HAVA: ${Math.round(data.current.temperature_2m)}°C`;
+            } catch(e) {}
+        }
+        async function fetchNews() {
+            try {
+                const res = await fetch(`${API_URL}/news`); const news = await res.json();
+                document.getElementById('ticker-text').innerText = "SON DAKİKA: " + news.join("   ||   ") + "   ||   ";
+            } catch(e) {}
+        }
+        
+        // PANİK MODU
+        let isPanic = false;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") {
+                isPanic = !isPanic;
+                document.getElementById('panic-screen').style.display = isPanic ? "flex" : "none";
+                if(isPanic) {
+                    window.panicInt = setInterval(() => { document.getElementById('fake-code-box').innerHTML += "Accessing mainframe... [OK]<br>"; }, 100);
+                } else clearInterval(window.panicInt);
+            }
+        });
+
+        const notesArea = document.getElementById('notes-area');
+        fetch(`${API_URL}/notes`).then(r => r.json()).then(d => notesArea.value = d.content);
+        let noteTimeout; notesArea.addEventListener('input', () => {
+            clearTimeout(noteTimeout); noteTimeout = setTimeout(() => { fetch(`${API_URL}/notes`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({content: notesArea.value})}); }, 1000);
+        });
+
+        // RULET
+        let isSpinning = false;
+        function spinLunch() {
+            if(isSpinning) return; isSpinning = true; let i = 0;
+            const opts = ["GİT DÜRÜM GÖM", "EVDEKİNİ YE", "AÇ KAL", "KAFETERYA", "PATRONDAN İSTE"];
+            const int = setInterval(() => {
+                document.getElementById('lunch-out').innerText = opts[i % opts.length]; i++;
+                if(i>20) { clearInterval(int); document.getElementById('lunch-out').innerText = opts[Math.floor(Math.random()*opts.length)]; isSpinning = false; }
+            }, 80);
+        }
+
+        checkPing(); setInterval(checkPing, 5000);
+        fetchWeather(); setInterval(fetchWeather, 1800000);
+        fetchNews(); setInterval(fetchNews, 300000);
+        setInterval(fetchFinance, 30000);
+        setInterval(loadCounters, 5000); // İstifa metresini canlı tut
+        
+        init();
+    </script>
+</body>
+</html>

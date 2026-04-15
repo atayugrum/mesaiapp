@@ -1,0 +1,8 @@
+# Kütüphaneleri yükleme (npm install ile evde zaten kurulacak)
+node_modules/
+
+# Senin kişisel veritabanın (Evde sıfırdan temiz bir tane oluşacak)
+survival_os.sqlite
+
+# İşletim sistemi kalıntıları
+.DS_Store
